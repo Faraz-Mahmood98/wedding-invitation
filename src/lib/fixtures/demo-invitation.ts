@@ -21,9 +21,9 @@ const wedding: InvitationWedding = {
   monogramInitials: ["B", "S"],
   theme: DEFAULT_THEME,
   bismillahEnabled: true,
-  // Placeholder audio (SoundHelix test track) so the music toggle is testable.
+  // Wedding song, served from public/audio/wedding-song.mp3.
   // Real weddings provide their own uploaded track via Wedding.musicUrl.
-  musicUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-8.mp3",
+  musicUrl: "/audio/wedding-song.mp3",
   openingImage: DEFAULT_OPENING_IMAGE,
   bgImages: [],
   timezone: "Asia/Karachi",
