@@ -1,5 +1,5 @@
-import { env } from "@/lib/env";
 import { requireWeddingAdmin } from "@/lib/require-admin";
+import { getShareBaseUrl } from "@/lib/share-url";
 import { getAdminWedding, listEvents, listGuests, type AdminGuest } from "@/lib/data/admin";
 import { deleteGuestAction, importGuestsAction, saveGuestAction } from "../../actions";
 import { GuestLinkActions } from "./GuestLinkActions";
@@ -131,7 +131,7 @@ export default async function GuestsPage() {
     listGuests(weddingId),
   ]);
 
-  const baseUrl = env.NEXT_PUBLIC_APP_URL.replace(/\/$/, "");
+  const baseUrl = await getShareBaseUrl();
   const weddingSlug = wedding?.slug ?? "";
   const eventOptions: EventOption[] = events.map((event) => ({
     id: event.id,

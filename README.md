@@ -276,6 +276,10 @@ validation/storage, and the Zod schemas + CSV parser.
 
 - Set `APP_ROOT_DOMAIN` and `NEXT_PUBLIC_APP_URL` to your domains and configure
   a wildcard DNS record (`*.yourdomain.com`) plus a wildcard TLS certificate.
+- Guest copy/WhatsApp links derive their origin from the incoming admin
+  request (`x-forwarded-host` / `host`), so they point to the deployed site
+  even if `NEXT_PUBLIC_APP_URL` is left at its local default. Set the variable
+  correctly anyway for metadata and the `Secure` cookie flag.
 - Set `AUTH_SECRET` to a long random value; the cookie is marked `Secure`
   automatically when `NEXT_PUBLIC_APP_URL` starts with `https://`.
 - `next.config.ts` already sends `X-Robots-Tag: noindex` and a strict
