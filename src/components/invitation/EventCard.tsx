@@ -30,8 +30,8 @@ export function EventCard({
 
   return (
     <PetalLayer className="relative">
-      <InfoCard>
-        <div className="relative h-52 sm:h-64">
+      <InfoCard className="grid sm:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+        <div className="relative h-52 sm:h-full sm:min-h-[22rem]">
           {event.posterImage ? (
             <Image
               src={event.posterImage}

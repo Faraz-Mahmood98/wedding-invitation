@@ -64,6 +64,7 @@ export function InvitationView({ invitation, locale }: InvitationViewProps) {
               locale={locale}
               guest={guest}
               message={wedding.personalMessage}
+              image={wedding.openingImage}
             />
           </Reveal>
           <Reveal>
