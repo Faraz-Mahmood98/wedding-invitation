@@ -2,6 +2,7 @@ import type { Locale, Messages } from "@/lib/i18n";
 import type { InvitationGuest } from "@/lib/invitation";
 import { pick, type LocalizedTextPartial } from "@/lib/types";
 import { LocalizedText } from "./LocalizedText";
+import { InfoCard } from "./InfoCard";
 
 interface PersonalMessageProps {
   dict: Messages;
@@ -15,8 +16,8 @@ export function PersonalMessage({ dict, locale, guest, message }: PersonalMessag
   const isUr = locale === "ur";
 
   return (
-    <section className="px-6 py-6">
-      <div className="mx-auto max-w-2xl rounded-3xl border border-blush bg-white/50 px-6 py-10 text-center">
+    <section className="px-5 py-6">
+      <InfoCard className="mx-auto max-w-2xl px-6 py-10 text-center sm:px-10">
         <p
           dir={isUr ? "rtl" : undefined}
           lang={isUr ? "ur" : undefined}
@@ -36,7 +37,7 @@ export function PersonalMessage({ dict, locale, guest, message }: PersonalMessag
           locale={locale}
           className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-ink/80"
         />
-      </div>
+      </InfoCard>
     </section>
   );
 }

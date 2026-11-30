@@ -5,6 +5,7 @@ import type { Locale, Messages } from "@/lib/i18n";
 import type { InvitationEvent, InvitationWedding } from "@/lib/invitation";
 import { formatEventDate, zonedWallTimeToUtc } from "@/lib/time";
 import { LocalizedText } from "./LocalizedText";
+import { InfoCard } from "./InfoCard";
 import { ScratchReveal } from "./ScratchReveal";
 
 interface CountdownSectionProps {
@@ -59,49 +60,51 @@ export function CountdownSection({
   ];
 
   return (
-    <section className="px-6 py-12 text-center">
-      <p className="text-xs uppercase tracking-[0.3em] text-gold">
-        {dict.countdown.title}
-      </p>
+    <section className="px-5 py-10 text-center sm:py-14">
+      <InfoCard className="mx-auto max-w-2xl px-5 py-8 sm:px-10">
+        <p className="text-[0.65rem] uppercase tracking-[0.3em] text-gold">
+          {dict.countdown.title}
+        </p>
 
-      <div className="mx-auto mt-6 max-w-sm">
-        <ScratchReveal
-          hint={dict.countdown.scratchReveal}
-          className="rounded-3xl bg-deep-rose shadow-sm"
-        >
-          <div className="flex min-h-[8.5rem] flex-col items-center justify-center gap-1 px-5 py-8 text-cream">
-            <LocalizedText
-              as="span"
-              value={event.title}
-              locale={locale}
-              className="font-display text-3xl"
-            />
-            <span className="text-sm text-cream/85">
-              {formatEventDate(event.date, wedding.timezone, locale)}
-            </span>
-          </div>
-        </ScratchReveal>
-      </div>
-
-      <dl className="mx-auto mt-8 grid max-w-md grid-cols-4 gap-3">
-        {units.map((unit) => (
-          <div
-            key={unit.label}
-            className="rounded-2xl border border-blush bg-white/60 px-2 py-4"
+        <div className="mx-auto mt-6 max-w-sm">
+          <ScratchReveal
+            hint={dict.countdown.scratchReveal}
+            className="rounded-2xl bg-deep-rose shadow-sm"
           >
-            <dd className="font-display text-3xl tabular-nums text-deep-rose">
-              {unit.value === null ? "--" : String(unit.value).padStart(2, "0")}
-            </dd>
-            <dt
-              dir={isUr ? "rtl" : undefined}
-              lang={isUr ? "ur" : undefined}
-              className={`mt-1 text-[0.65rem] uppercase tracking-wider text-ink/60 ${isUr ? "text-urdu" : ""}`}
+            <div className="flex min-h-[8.5rem] flex-col items-center justify-center gap-1 px-5 py-8 text-cream">
+              <LocalizedText
+                as="span"
+                value={event.title}
+                locale={locale}
+                className="font-display text-3xl"
+              />
+              <span className="text-sm text-cream/85">
+                {formatEventDate(event.date, wedding.timezone, locale)}
+              </span>
+            </div>
+          </ScratchReveal>
+        </div>
+
+        <dl className="mx-auto mt-8 grid max-w-md grid-cols-2 gap-3 sm:grid-cols-4">
+          {units.map((unit) => (
+            <div
+              key={unit.label}
+              className="rounded-2xl border border-gold/25 bg-cream/70 px-2 py-4"
             >
-              {unit.label}
-            </dt>
-          </div>
-        ))}
-      </dl>
+              <dd className="font-display text-3xl tabular-nums text-deep-rose">
+                {unit.value === null ? "--" : String(unit.value).padStart(2, "0")}
+              </dd>
+              <dt
+                dir={isUr ? "rtl" : undefined}
+                lang={isUr ? "ur" : undefined}
+                className={`mt-1 text-[0.65rem] uppercase tracking-wider text-ink/60 ${isUr ? "text-urdu" : ""}`}
+              >
+                {unit.label}
+              </dt>
+            </div>
+          ))}
+        </dl>
+      </InfoCard>
     </section>
   );
 }

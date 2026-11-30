@@ -5,6 +5,8 @@ import type { Locale, Messages } from "@/lib/i18n";
 import type { GuestTypeName, InvitationEvent, RsvpStatusName } from "@/lib/invitation";
 import { MAX_FAMILY_SEATS } from "@/lib/rsvp";
 import { LocalizedText } from "./LocalizedText";
+import { InfoCard } from "./InfoCard";
+import { SectionHeading } from "./SectionHeading";
 
 type Status = RsvpStatusName;
 
@@ -52,7 +54,6 @@ export function RsvpSection({
   weddingSlug,
   guestSlug,
 }: RsvpSectionProps) {
-  const isUr = locale === "ur";
   const statusLabels: Array<{ value: Status; label: string }> = [
     { value: "yes", label: dict.rsvp.yes },
     { value: "no", label: dict.rsvp.no },
@@ -94,25 +95,16 @@ export function RsvpSection({
   };
 
   return (
-    <section className="px-6 py-12">
-      <h2
-        dir={isUr ? "rtl" : undefined}
-        lang={isUr ? "ur" : undefined}
-        className={`text-center font-display text-3xl text-deep-rose ${isUr ? "text-urdu" : ""}`}
-      >
-        {dict.rsvp.title}
-      </h2>
-      <p className="mt-2 text-center text-sm text-ink/60">{dict.seats[guestType]}</p>
+    <section className="px-5 py-10 sm:py-14">
+      <SectionHeading title={dict.rsvp.title} locale={locale} />
+      <p className="mt-3 text-center text-sm text-ink/60">{dict.seats[guestType]}</p>
 
-      <div className="mx-auto mt-8 flex max-w-xl flex-col gap-6">
+      <div className="mx-auto mt-8 flex max-w-2xl flex-col gap-5">
         {events.map((event) => {
           const entry = entries[event.id];
           const max = maxSeats(event);
           return (
-            <article
-              key={event.id}
-              className="rounded-3xl border border-blush bg-white/60 p-5"
-            >
+            <InfoCard key={event.id} className="p-5 sm:p-7">
               <LocalizedText
                 as="h3"
                 value={event.title}
@@ -121,7 +113,7 @@ export function RsvpSection({
               />
 
               {entry.submitted ? (
-                <div className="mt-4 flex items-center justify-between gap-3 rounded-2xl bg-blush/60 px-4 py-3">
+                <div className="mt-4 flex items-center justify-between gap-3 rounded-2xl border border-gold/25 bg-blush/45 px-4 py-3">
                   <p className="text-sm text-deep-rose">{dict.rsvp.submitted}</p>
                   <button
                     type="button"
@@ -156,7 +148,7 @@ export function RsvpSection({
                           className={
                             active
                               ? "rounded-full bg-deep-rose px-3 py-2 text-sm text-cream"
-                              : "rounded-full border border-rose px-3 py-2 text-sm text-deep-rose"
+                              : "rounded-full border border-gold/40 px-3 py-2 text-sm text-deep-rose"
                           }
                         >
                           {option.label}
@@ -175,7 +167,7 @@ export function RsvpSection({
                             onChange={(e) =>
                               update(event.id, { seats: Number(e.target.value) })
                             }
-                            className="rounded-xl border border-blush bg-cream px-3 py-2 text-ink"
+                            className="rounded-xl border border-gold/25 bg-cream/80 px-3 py-2 text-ink"
                           >
                             {Array.from({ length: max }, (_, i) => i + 1).map((n) => (
                               <option key={n} value={n}>
@@ -194,7 +186,7 @@ export function RsvpSection({
                           onChange={(e) =>
                             update(event.id, { dietary: e.target.value })
                           }
-                          className="rounded-xl border border-blush bg-cream px-3 py-2 text-ink"
+                          className="rounded-xl border border-gold/25 bg-cream/80 px-3 py-2 text-ink"
                         />
                       </label>
                     </>
@@ -206,7 +198,7 @@ export function RsvpSection({
                       rows={2}
                       value={entry.message}
                       onChange={(e) => update(event.id, { message: e.target.value })}
-                      className="rounded-xl border border-blush bg-cream px-3 py-2 text-ink"
+                      className="rounded-xl border border-gold/25 bg-cream/80 px-3 py-2 text-ink"
                     />
                   </label>
 
@@ -225,7 +217,7 @@ export function RsvpSection({
                   </button>
                 </form>
               )}
-            </article>
+            </InfoCard>
           );
         })}
       </div>

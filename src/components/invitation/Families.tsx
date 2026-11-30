@@ -3,7 +3,8 @@ import type { Locale, Messages } from "@/lib/i18n";
 import type { InvitationFamily } from "@/lib/invitation";
 import { cn } from "@/lib/cn";
 import { LocalizedText } from "./LocalizedText";
-import { FigurePlaceholder, SideHeading } from "./FigurePlaceholder";
+import { FigurePlaceholder } from "./FigurePlaceholder";
+import { InfoCard } from "./InfoCard";
 
 interface FamiliesProps {
   dict: Messages;
@@ -18,43 +19,56 @@ const SIDE_LABEL: Record<InvitationFamily["side"], keyof Messages["families"]> =
 
 export function Families({ dict, locale, families }: FamiliesProps) {
   if (families.length === 0) return null;
+  const isUr = locale === "ur";
 
   return (
-    <section className="px-6 py-12">
-      <div className="mx-auto grid max-w-3xl gap-10 sm:grid-cols-2">
+    <section className="px-5 py-10 sm:py-14">
+      <div className="mx-auto grid max-w-3xl gap-5 sm:grid-cols-2">
         {families.map((family) => (
-          <article
-            key={family.id}
-            className="flex flex-col items-center rounded-3xl border border-blush bg-white/50 px-6 py-8 text-center"
-          >
-            <SideHeading urdu={locale === "ur"}>
+          <InfoCard key={family.id} className="px-5 py-7 text-center sm:px-7">
+            <p
+              dir={isUr ? "rtl" : undefined}
+              lang={isUr ? "ur" : undefined}
+              className={cn(
+                "text-[0.65rem] uppercase tracking-[0.3em] text-gold",
+                isUr && "text-urdu",
+              )}
+            >
               {dict.families[SIDE_LABEL[family.side]]}
-            </SideHeading>
-            {family.figureImage ? (
-              <Image
-                src={family.figureImage}
-                alt=""
-                width={160}
-                height={160}
-                className="mt-5 h-28 w-auto object-contain"
-              />
-            ) : (
-              <FigurePlaceholder className="mt-5 h-28 w-auto text-rose" />
-            )}
+            </p>
+
+            <div className="mx-auto mt-5 flex h-28 w-28 items-center justify-center rounded-full bg-blush/50">
+              {family.figureImage ? (
+                <Image
+                  src={family.figureImage}
+                  alt=""
+                  width={96}
+                  height={96}
+                  className="h-24 w-auto object-contain"
+                />
+              ) : (
+                <FigurePlaceholder className="h-24 w-auto text-rose" />
+              )}
+            </div>
+
             <LocalizedText
               as="p"
               value={family.headName}
               locale={locale}
-              className={cn("mt-4 font-display text-xl text-ink")}
+              className="mt-5 font-display text-xl text-deep-rose"
             />
-            <ul className="mt-3 flex flex-col gap-1 text-sm text-ink/70">
+
+            <ul className="mx-auto mt-4 flex max-w-[16rem] flex-col gap-2">
               {family.memberNames.map((member, index) => (
-                <li key={index}>
+                <li
+                  key={index}
+                  className="rounded-xl border border-gold/20 bg-cream/70 px-3 py-2 text-sm text-ink/75"
+                >
                   <LocalizedText value={member} locale={locale} />
                 </li>
               ))}
             </ul>
-          </article>
+          </InfoCard>
         ))}
       </div>
     </section>

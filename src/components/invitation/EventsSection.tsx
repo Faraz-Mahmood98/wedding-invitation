@@ -1,6 +1,7 @@
 import type { Locale, Messages } from "@/lib/i18n";
 import type { GuestTypeName, InvitationEvent } from "@/lib/invitation";
 import { EventCard } from "./EventCard";
+import { SectionHeading } from "./SectionHeading";
 
 interface EventsSectionProps {
   dict: Messages;
@@ -20,16 +21,10 @@ export function EventsSection({
   if (events.length === 0) return null;
 
   return (
-    <section className="px-6 py-12">
-      <h2
-        dir={locale === "ur" ? "rtl" : undefined}
-        lang={locale === "ur" ? "ur" : undefined}
-        className={`text-center font-display text-3xl text-deep-rose ${locale === "ur" ? "text-urdu" : ""}`}
-      >
-        {dict.events.title}
-      </h2>
-      <div className="mx-auto mt-8 flex max-w-xl flex-col gap-8">
-        {events.map((event) => (
+    <section className="px-5 py-10 sm:py-14">
+      <SectionHeading title={dict.events.title} locale={locale} />
+      <div className="mx-auto mt-8 flex max-w-2xl flex-col gap-6">
+        {events.map((event, index) => (
           <EventCard
             key={event.id}
             dict={dict}
@@ -37,6 +32,8 @@ export function EventsSection({
             timezone={timezone}
             event={event}
             guestType={guestType}
+            index={index}
+            total={events.length}
           />
         ))}
       </div>

@@ -1,6 +1,8 @@
 import type { Locale, Messages } from "@/lib/i18n";
 import type { InvitationFaq } from "@/lib/invitation";
 import { LocalizedText } from "./LocalizedText";
+import { InfoCard } from "./InfoCard";
+import { SectionHeading } from "./SectionHeading";
 
 interface FaqSectionProps {
   dict: Messages;
@@ -12,39 +14,35 @@ export function FaqSection({ dict, locale, faqs }: FaqSectionProps) {
   if (faqs.length === 0) return null;
 
   return (
-    <section className="px-6 py-12">
-      <h2
-        dir={locale === "ur" ? "rtl" : undefined}
-        lang={locale === "ur" ? "ur" : undefined}
-        className={`text-center font-display text-3xl text-deep-rose ${locale === "ur" ? "text-urdu" : ""}`}
-      >
-        {dict.faq.title}
-      </h2>
-      <div className="mx-auto mt-8 max-w-xl divide-y divide-blush overflow-hidden rounded-3xl border border-blush bg-white/50">
-        {faqs.map((faq) => (
-          <details key={faq.id} className="group">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 [&::-webkit-details-marker]:hidden">
+    <section className="px-5 py-10 sm:py-14">
+      <SectionHeading title={dict.faq.title} locale={locale} />
+      <InfoCard className="mx-auto mt-8 max-w-2xl px-5 py-3 sm:px-8">
+        <div className="divide-y divide-gold/20">
+          {faqs.map((faq) => (
+            <details key={faq.id} className="group">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 [&::-webkit-details-marker]:hidden">
+                <LocalizedText
+                  value={faq.question}
+                  locale={locale}
+                  className="text-left font-medium text-ink"
+                />
+                <span
+                  aria-hidden="true"
+                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-gold/30 text-base text-gold transition-transform group-open:rotate-45"
+                >
+                  +
+                </span>
+              </summary>
               <LocalizedText
-                value={faq.question}
+                as="p"
+                value={faq.answer}
                 locale={locale}
-                className="text-left font-medium text-ink"
+                className="pb-5 pr-10 text-sm leading-relaxed text-ink/75"
               />
-              <span
-                aria-hidden="true"
-                className="shrink-0 text-xl text-gold transition-transform group-open:rotate-45"
-              >
-                +
-              </span>
-            </summary>
-            <LocalizedText
-              as="p"
-              value={faq.answer}
-              locale={locale}
-              className="px-5 pb-5 text-sm leading-relaxed text-ink/75"
-            />
-          </details>
-        ))}
-      </div>
+            </details>
+          ))}
+        </div>
+      </InfoCard>
     </section>
   );
 }
