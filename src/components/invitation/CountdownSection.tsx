@@ -89,15 +89,15 @@ export function CountdownSection({
           {units.map((unit) => (
             <div
               key={unit.label}
-              className="rounded-2xl border border-gold/25 bg-cream/70 px-2 py-4"
+              className="rounded-2xl border border-gold/40 bg-deep-rose px-2 py-4 shadow-sm"
             >
-              <dd className="font-display text-3xl tabular-nums text-deep-rose">
+              <dd className="font-display text-3xl tabular-nums text-cream">
                 {unit.value === null ? "--" : String(unit.value).padStart(2, "0")}
               </dd>
               <dt
                 dir={isUr ? "rtl" : undefined}
                 lang={isUr ? "ur" : undefined}
-                className={`mt-1 text-[0.65rem] uppercase tracking-wider text-ink/60 ${isUr ? "text-urdu" : ""}`}
+                className={`mt-1 text-[0.65rem] uppercase tracking-wider text-cream/75 ${isUr ? "text-urdu" : ""}`}
               >
                 {unit.label}
               </dt>

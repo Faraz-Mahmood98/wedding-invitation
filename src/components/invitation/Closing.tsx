@@ -17,7 +17,8 @@ export function Closing({ dict, locale, coupleName, monogramInitials }: ClosingP
   const initials = monogramInitials ?? initialsFromCoupleName(pick(coupleName, locale));
 
   return (
-    <section className="relative overflow-hidden rounded-t-3xl bg-blush/40 px-6 pb-16 pt-12 text-center">
+    <section className="relative overflow-hidden rounded-t-3xl bg-gradient-to-b from-blush/25 to-blush/60 px-6 pb-16 pt-12 text-center">
+      <span aria-hidden="true" className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-gold/60 to-transparent" />
       <FloralCorner className="pointer-events-none absolute -left-6 -top-6 h-28 w-28 -scale-y-100 opacity-70 sm:h-36 sm:w-36" />
       <FloralCorner className="pointer-events-none absolute -right-6 -top-6 h-28 w-36 -scale-x-100 -scale-y-100 opacity-70 sm:h-36 sm:w-36" />
 

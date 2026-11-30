@@ -37,6 +37,8 @@ export function Families({ dict, locale, families }: FamiliesProps) {
               {dict.families[SIDE_LABEL[family.side]]}
             </p>
 
+            <span aria-hidden="true" className="mx-auto mt-3 block h-px w-10 bg-gold/50" />
+
             <div className="mx-auto mt-5 flex h-28 w-28 items-center justify-center rounded-full bg-blush/50">
               {family.figureImage ? (
                 <Image

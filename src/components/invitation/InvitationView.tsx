@@ -37,9 +37,9 @@ export function InvitationView({ invitation, locale }: InvitationViewProps) {
           ...styleFromCssVars(themeToCssVars(wedding.theme)),
           backgroundColor: "var(--theme-palette-cream)",
           backgroundImage:
-            "linear-gradient(180deg, var(--theme-palette-blush) 0%, var(--theme-palette-cream) 34%)",
+            "radial-gradient(circle at 50% 0%, rgba(255,255,255,0.85) 0%, rgba(255,255,255,0) 46%), linear-gradient(180deg, var(--theme-palette-blush) 0%, var(--theme-palette-cream) 42%)",
         }}
-        className="min-h-screen overflow-x-hidden text-ink"
+        className="relative min-h-screen overflow-x-hidden text-ink"
       >
         <OpeningGate
           dict={dict}

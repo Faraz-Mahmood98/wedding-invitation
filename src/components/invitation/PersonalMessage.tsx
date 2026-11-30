@@ -18,6 +18,9 @@ export function PersonalMessage({ dict, locale, guest, message }: PersonalMessag
   return (
     <section className="px-5 py-6">
       <InfoCard className="mx-auto max-w-2xl px-6 py-10 text-center sm:px-10">
+        <span aria-hidden="true" className="block font-display text-5xl leading-none text-gold/50">
+          &ldquo;
+        </span>
         <p
           dir={isUr ? "rtl" : undefined}
           lang={isUr ? "ur" : undefined}

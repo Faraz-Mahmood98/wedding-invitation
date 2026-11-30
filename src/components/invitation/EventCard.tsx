@@ -31,7 +31,7 @@ export function EventCard({
   return (
     <PetalLayer className="relative">
       <InfoCard>
-        <div className="relative h-44 sm:h-56">
+        <div className="relative h-52 sm:h-64">
           {event.posterImage ? (
             <Image
               src={event.posterImage}
@@ -44,6 +44,12 @@ export function EventCard({
             <div className="absolute inset-0 bg-gradient-to-br from-rose via-deep-rose to-ink" />
           )}
           <div className="absolute inset-0 bg-gradient-to-t from-ink/75 via-ink/10 to-transparent" />
+          <span
+            aria-hidden="true"
+            className="absolute -bottom-5 right-4 font-display text-[7rem] leading-none text-cream/10"
+          >
+            {String(index + 1).padStart(2, "0")}
+          </span>
 
           <div className="absolute inset-x-0 top-0 flex items-start justify-between gap-3 p-5">
             <span className="rounded-full border border-cream/50 bg-ink/30 px-3 py-1 text-[0.65rem] uppercase tracking-[0.25em] text-cream backdrop-blur-sm">
