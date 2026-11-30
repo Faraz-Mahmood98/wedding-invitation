@@ -61,6 +61,7 @@ export const eventSchema = z.object({
   hostedByEn: optionalText,
   hostedByUr: optionalText,
   posterImage: optionalText,
+  videoUrl: optionalText,
   dressNote: optionalText,
 });
 

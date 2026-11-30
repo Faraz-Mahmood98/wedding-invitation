@@ -73,6 +73,12 @@ function EventFields({ event }: { event: AdminEvent | null }) {
           hint="JPEG, PNG, WebP, AVIF or GIF up to 8 MB."
         />
       </div>
+      <Field
+        label="Video URL"
+        name="videoUrl"
+        wide
+        defaultValue={event?.videoUrl ?? ""}
+      />
       <Field label="Dress note" name="dressNote" defaultValue={event?.dressNote ?? ""} />
     </div>
   );

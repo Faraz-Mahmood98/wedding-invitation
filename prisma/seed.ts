@@ -55,7 +55,9 @@ async function main() {
             mapsUrl: "https://maps.google.com/?q=Fort+Villas+Lahore",
             hostedByEn: "Zaidi Family",
             hostedByUr: "زیدی خاندان",
-            posterImage: null,
+            // Free stock media from Pexels (Pexels License).
+            posterImage: "https://images.pexels.com/videos/35760745/pexels-photo-35760745.jpeg?auto=compress&cs=tinysrgb&w=1600",
+            videoUrl: "https://videos.pexels.com/video-files/35760745/15160276_1440_2560_30fps.mp4",
             dressNote: null,
           },
           {
@@ -69,7 +71,9 @@ async function main() {
             mapsUrl: "https://maps.google.com/?q=Emirates+Event+Complex+Al+Rehman+Garden+Lahore",
             hostedByEn: "Zaidi Family",
             hostedByUr: "زیدی خاندان",
-            posterImage: null,
+            // Free stock media from Pexels (Pexels License).
+            posterImage: "https://images.pexels.com/videos/28952509/pexels-photo-28952509.jpeg?auto=compress&cs=tinysrgb&w=1600",
+            videoUrl: "https://videos.pexels.com/video-files/28952509/12526900_1440_2560_30fps.mp4",
             dressNote: null,
           },
           {
@@ -83,7 +87,9 @@ async function main() {
             mapsUrl: "https://maps.google.com/?q=Royal+Palace+Event+Complex+Bedian+Road+DHA+Lahore",
             hostedByEn: "Javed Family",
             hostedByUr: "جاوید خاندان",
-            posterImage: null,
+            // Free stock media from Pexels (Pexels License).
+            posterImage: "https://images.pexels.com/videos/34404700/sweetest-kiss-34404700.jpeg?auto=compress&cs=tinysrgb&w=1600",
+            videoUrl: "https://videos.pexels.com/video-files/34404700/14575238_1920_1080_50fps.mp4",
             dressNote: null,
           },
         ],

@@ -85,6 +85,7 @@ export async function saveEventAction(formData: FormData): Promise<void> {
     hostedByEn: data.hostedByEn ?? null,
     hostedByUr: data.hostedByUr ?? null,
     posterImage: data.posterImage ?? null,
+    videoUrl: data.videoUrl ?? null,
     dressNote: data.dressNote ?? null,
   };
 
