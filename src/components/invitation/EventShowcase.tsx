@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { Locale, Messages } from "@/lib/i18n";
 import type { GuestTypeName, InvitationEvent } from "@/lib/invitation";
 import { formatEventDate, formatEventTime } from "@/lib/time";
@@ -21,6 +21,15 @@ function pad(value: number): string {
   return String(value).padStart(2, "0");
 }
 
+// One shared backdrop for the whole showcase. Free stock media from Pexels
+// (Pexels License); only the event cards move as the guest scrolls.
+const SHOWCASE_BACKGROUND = {
+  poster:
+    "https://images.pexels.com/videos/34404700/sweetest-kiss-34404700.jpeg?auto=compress&cs=tinysrgb&w=1600",
+  video:
+    "https://videos.pexels.com/video-files/34404700/14575238_1920_1080_50fps.mp4",
+};
+
 export function EventShowcase({
   dict,
   locale,
@@ -28,8 +37,12 @@ export function EventShowcase({
   events,
   guestType,
 }: EventShowcaseProps) {
+  const sectionRef = useRef<HTMLElement>(null);
   const scrollerRef = useRef<HTMLDivElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
   const [active, setActive] = useState(0);
+  const [inView, setInView] = useState(false);
+  const [reduceMotion, setReduceMotion] = useState(false);
   const isUr = locale === "ur";
 
   const syncActive = useCallback(() => {
@@ -86,13 +99,79 @@ export function EventShowcase({
     [active, events.length, goTo],
   );
 
+  useEffect(() => {
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setReduceMotion(media.matches);
+    update();
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, []);
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setInView(entry.isIntersecting),
+      { threshold: 0.05 },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    video.muted = true;
+
+    if (inView && !reduceMotion) {
+      const playback = video.play();
+      if (playback && typeof playback.catch === "function") {
+        playback.catch(() => {});
+      }
+      return;
+    }
+
+    video.pause();
+  }, [inView, reduceMotion]);
+
   return (
     <section
+      ref={sectionRef}
       className="relative left-1/2 w-screen -translate-x-1/2"
       aria-label={dict.events.title}
       aria-roledescription="carousel"
       onKeyDown={handleKeyDown}
     >
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+        <Image
+          src={SHOWCASE_BACKGROUND.poster}
+          alt=""
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover"
+        />
+        {!reduceMotion ? (
+          <video
+            ref={videoRef}
+            src={SHOWCASE_BACKGROUND.video}
+            poster={SHOWCASE_BACKGROUND.poster}
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="auto"
+            tabIndex={-1}
+            disablePictureInPicture
+            className="absolute inset-0 h-full w-full object-cover"
+          />
+        ) : null}
+        <div className="absolute inset-0 bg-gradient-to-b from-ink/75 via-ink/40 to-ink/90" />
+        <span className="absolute -bottom-10 left-2 font-display text-[9rem] leading-none text-cream/10 sm:text-[14rem]">
+          {pad(active + 1)}
+        </span>
+      </div>
+
       <div
         ref={scrollerRef}
         onScroll={syncActive}
@@ -111,31 +190,6 @@ export function EventShowcase({
               aria-roledescription="slide"
               className="relative flex h-[100svh] snap-start snap-always flex-col justify-end overflow-hidden"
             >
-              <div className="absolute inset-0">
-                {event.posterImage ? (
-                  <Image
-                    src={event.posterImage}
-                    alt=""
-                    fill
-                    sizes="100vw"
-                    priority={index === 0}
-                    className="object-cover"
-                  />
-                ) : (
-                  <div className="absolute inset-0 bg-gradient-to-br from-rose via-deep-rose to-ink" />
-                )}
-                <div
-                  aria-hidden="true"
-                  className="absolute inset-0 bg-gradient-to-b from-ink/75 via-ink/30 to-ink/90"
-                />
-                <span
-                  aria-hidden="true"
-                  className="absolute -bottom-10 left-2 font-display text-[9rem] leading-none text-cream/10 sm:text-[14rem]"
-                >
-                  {pad(index + 1)}
-                </span>
-              </div>
-
               <div className="relative mx-auto w-full max-w-2xl px-5 pb-12 pr-14 pt-20 sm:px-5 sm:pb-16 sm:pr-14 sm:pt-24 lg:pr-5">
                 <div className="mb-5 flex items-start justify-between gap-3">
                   <span className="shrink-0 rounded-full border border-cream/45 bg-ink/35 px-3 py-1 text-[0.65rem] uppercase tracking-[0.28em] text-cream backdrop-blur-sm">
