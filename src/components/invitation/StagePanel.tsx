@@ -33,7 +33,7 @@ export function StagePanel({
           alt=""
           fill
           sizes="100vw"
-          loading="eager"
+          loading="lazy"
           className={cn(
             "object-cover",
             tone === "dark" ? "opacity-50" : "opacity-35",

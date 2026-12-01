@@ -12,10 +12,40 @@ interface InvitationPageProps {
 export async function generateMetadata({
   params,
 }: InvitationPageProps): Promise<Metadata> {
-  const { weddingSlug } = await params;
+  const { weddingSlug, guestSlug } = await params;
+  // Deduped with the page by React `cache`, so the shared link preview and the
+  // invitation itself only load the wedding once per request.
+  const invitation = await loadInvitation(weddingSlug, guestSlug);
+  const robots = { index: false, follow: false, nocache: true } as const;
+
+  if (!invitation) {
+    return { title: "Invitation", robots };
+  }
+
+  const { wedding } = invitation;
+  const couple = wedding.coupleName.en;
+  const title = `${couple} — Wedding Invitation`;
+  const description =
+    wedding.personalMessage?.en ||
+    "You are warmly invited to celebrate with us.";
+  const image = wedding.openingImage;
+
   return {
-    title: `Invitation · ${weddingSlug}`,
-    robots: { index: false, follow: false, nocache: true },
+    title,
+    description,
+    robots,
+    openGraph: {
+      title,
+      description,
+      type: "website",
+      images: image ? [{ url: image, alt: couple }] : undefined,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: image ? [image] : undefined,
+    },
   };
 }
 

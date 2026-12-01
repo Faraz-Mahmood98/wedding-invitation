@@ -17,7 +17,7 @@ export function SectionHeading({ title, locale, className }: SectionHeadingProps
         dir={isUr ? "rtl" : undefined}
         lang={isUr ? "ur" : undefined}
         className={cn(
-          "font-display text-3xl text-deep-rose sm:text-4xl",
+          "text-balance font-display text-3xl text-deep-rose sm:text-4xl",
           isUr && "text-urdu",
         )}
       >

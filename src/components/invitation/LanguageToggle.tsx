@@ -6,13 +6,14 @@ import { locales, localeLabel, type Locale } from "@/lib/i18n";
 
 interface LanguageToggleProps {
   locale: Locale;
+  label: string;
 }
 
 /**
  * Fixed language switcher. Builds targets from the live browser URL so it
  * works identically on `{slug}.domain/{guest}` and `/w/{slug}/{guest}`.
  */
-export function LanguageToggle({ locale }: LanguageToggleProps) {
+export function LanguageToggle({ locale, label }: LanguageToggleProps) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
@@ -24,7 +25,7 @@ export function LanguageToggle({ locale }: LanguageToggleProps) {
 
   return (
     <nav
-      aria-label="Language"
+      aria-label={label}
       className="fixed z-40 flex items-center gap-1 rounded-full border border-blush bg-cream/90 p-1 shadow-sm backdrop-blur"
       style={{
         bottom: "calc(1rem + env(safe-area-inset-bottom))",
@@ -39,11 +40,11 @@ export function LanguageToggle({ locale }: LanguageToggleProps) {
             href={hrefFor(value)}
             hrefLang={value}
             aria-current={active ? "true" : undefined}
-            className={
+            className={`inline-flex min-h-10 items-center justify-center rounded-full px-3 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-deep-rose focus-visible:ring-offset-1 ${
               active
-                ? "rounded-full bg-deep-rose px-3 py-1 text-sm text-cream"
-                : "rounded-full px-3 py-1 text-sm text-deep-rose"
-            }
+                ? "bg-deep-rose text-cream"
+                : "text-deep-rose hover:bg-blush/70"
+            }`}
           >
             {localeLabel[value]}
           </Link>

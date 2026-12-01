@@ -30,7 +30,7 @@ export function Families({ dict, locale, families }: FamiliesProps) {
               dir={isUr ? "rtl" : undefined}
               lang={isUr ? "ur" : undefined}
               className={cn(
-                "text-[0.65rem] uppercase tracking-[0.3em] text-gold",
+                "text-[0.65rem] uppercase tracking-[0.3em] text-gold-ink",
                 isUr && "text-urdu",
               )}
             >
@@ -57,7 +57,7 @@ export function Families({ dict, locale, families }: FamiliesProps) {
               as="p"
               value={family.headName}
               locale={locale}
-              className="mt-5 font-display text-xl text-deep-rose"
+              className="mt-5 text-balance font-display text-xl text-deep-rose"
             />
 
             <ul className="mx-auto mt-4 flex max-w-[16rem] flex-col gap-2">

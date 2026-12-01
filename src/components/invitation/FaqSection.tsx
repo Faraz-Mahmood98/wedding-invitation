@@ -20,15 +20,15 @@ export function FaqSection({ dict, locale, faqs }: FaqSectionProps) {
         <div className="divide-y divide-gold/20">
           {faqs.map((faq) => (
             <details key={faq.id} className="group">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 [&::-webkit-details-marker]:hidden">
+              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 rounded-xl py-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-deep-rose focus-visible:ring-offset-2 focus-visible:ring-offset-cream [&::-webkit-details-marker]:hidden">
                 <LocalizedText
                   value={faq.question}
                   locale={locale}
-                  className="text-left font-medium text-ink"
+                  className="text-start font-medium text-ink"
                 />
                 <span
                   aria-hidden="true"
-                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-gold/30 text-base text-gold transition-transform group-open:rotate-45"
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-gold/30 text-base text-gold transition-transform group-open:rotate-45"
                 >
                   +
                 </span>

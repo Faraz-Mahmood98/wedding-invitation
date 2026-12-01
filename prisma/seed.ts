@@ -161,7 +161,7 @@ async function main() {
     include: { events: true },
   });
 
-  const [mehendi, baraat, walima] = wedding.events.sort((a, b) => a.order - b.order);
+  const [qawwali, baraat, walima] = wedding.events.sort((a, b) => a.order - b.order);
 
   // --- Guests -------------------------------------------------------------
   const guestSeeds: Array<{
@@ -181,7 +181,7 @@ async function main() {
       phone: "+923001234567",
       lang: "en",
       invite: [
-        { eventId: mehendi.id, seatsAllowed: 1 },
+        { eventId: qawwali.id, seatsAllowed: 1 },
         { eventId: baraat.id, seatsAllowed: 1 },
       ],
     },
@@ -193,7 +193,7 @@ async function main() {
       phone: "+923009876543",
       lang: "ur",
       invite: [
-        { eventId: mehendi.id, seatsAllowed: 2 },
+        { eventId: qawwali.id, seatsAllowed: 2 },
         { eventId: baraat.id, seatsAllowed: 2 },
         { eventId: walima.id, seatsAllowed: 2 },
       ],
@@ -224,7 +224,7 @@ async function main() {
       type: GuestType.couple,
       lang: "en",
       invite: [
-        { eventId: mehendi.id, seatsAllowed: 2 },
+        { eventId: qawwali.id, seatsAllowed: 2 },
         { eventId: walima.id, seatsAllowed: 2 },
       ],
     },
@@ -252,7 +252,7 @@ async function main() {
   await prisma.rsvp.create({
     data: {
       guestId: sara.id,
-      eventId: mehendi.id,
+      eventId: qawwali.id,
       status: RsvpStatus.yes,
       seatsConfirmed: 2,
       dietaryNotes: "One vegetarian plate",

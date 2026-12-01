@@ -29,8 +29,21 @@ const nastaliq = Noto_Nastaliq_Urdu({
   display: "swap",
 });
 
+function metadataBaseUrl(): URL {
+  const explicit = process.env.NEXT_PUBLIC_APP_URL;
+  if (explicit) return new URL(explicit);
+
+  const rootDomain = process.env.APP_ROOT_DOMAIN;
+  if (rootDomain) {
+    const local = rootDomain.startsWith("localhost") || rootDomain.startsWith("127.");
+    return new URL(`${local ? "http" : "https"}://${rootDomain}`);
+  }
+
+  return new URL("http://localhost:3000");
+}
+
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"),
+  metadataBase: metadataBaseUrl(),
   title: "Wedding Invitation",
   description: "You are warmly invited.",
   // Invitations must never be indexed or leak the referrer.

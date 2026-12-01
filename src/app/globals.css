@@ -31,6 +31,12 @@
   --color-rose: var(--theme-palette-rose);
   --color-deep-rose: var(--theme-palette-deep-rose);
   --color-gold: var(--theme-palette-gold);
+  /* A darker gold for small text, where the pure accent is too light on cream. */
+  --color-gold-ink: color-mix(
+    in srgb,
+    var(--theme-palette-gold) 55%,
+    var(--theme-palette-ink)
+  );
   --color-ink: var(--theme-palette-ink);
 
   --font-display: var(--theme-font-display);
@@ -65,8 +71,14 @@ html {
  * for older browsers.
  */
 .invitation-shell {
-  overflow-x: hidden;
   overflow-x: clip;
+}
+
+/* Older Safari cannot clip without creating a scroll container. */
+@supports not (overflow: clip) {
+  .invitation-shell {
+    overflow-x: hidden;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -89,14 +101,24 @@ body {
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
 }
 
-/* Localized text blocks. Never mirror the whole layout. */
-[lang="ur"],
+::selection {
+  background-color: var(--theme-palette-rose);
+  color: var(--theme-palette-ink);
+}
+
+/*
+ * Localized text blocks. Never mirror the whole layout.
+ * Nastaliq is a connected script, so wide letter-spacing has to be reset when
+ * an Urdu label reuses a tracked English style.
+ */
 .font-urdu,
 .text-urdu {
   font-family: var(--theme-font-urdu);
-  line-height: 2;
+  line-height: 1.9;
+  letter-spacing: normal;
 }
 
 [dir="rtl"] {

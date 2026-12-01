@@ -38,7 +38,10 @@ export const DEFAULT_PALETTE: ThemePalette = {
 
 export const DEFAULT_FONTS: ThemeFonts = {
   display: "var(--font-cormorant), 'Cormorant Garamond', Georgia, serif",
-  body: "var(--font-body), ui-sans-serif, system-ui, sans-serif",
+  // The layout exposes Inter as `--font-body-latin`. `--font-body` is
+  // Tailwind's generated utility alias, so referencing it here created a
+  // circular variable and silently dropped Inter for system-ui.
+  body: "var(--font-body-latin), ui-sans-serif, system-ui, sans-serif",
   arabic: "var(--font-amiri), 'Amiri', serif",
   urdu: "var(--font-nastaliq), 'Noto Nastaliq Urdu', serif",
 };

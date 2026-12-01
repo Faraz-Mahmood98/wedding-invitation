@@ -7,6 +7,7 @@ import { cn } from "@/lib/cn";
 interface ScratchRevealProps {
   children: React.ReactNode;
   hint: string;
+  hintClassName?: string;
   className?: string;
 }
 
@@ -17,7 +18,12 @@ const REVEAL_THRESHOLD = 0.42;
  * Canvas "scratch card". Pointer strokes erase a gold foil overlay to reveal
  * the date underneath; passing the threshold (or reduced-motion) auto-clears.
  */
-export function ScratchReveal({ children, hint, className }: ScratchRevealProps) {
+export function ScratchReveal({
+  children,
+  hint,
+  hintClassName,
+  className,
+}: ScratchRevealProps) {
   const reduce = useReducedMotion();
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -130,6 +136,8 @@ export function ScratchReveal({ children, hint, className }: ScratchRevealProps)
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
         onPointerLeave={onPointerUp}
+        onPointerCancel={onPointerUp}
+        aria-hidden="true"
         animate={{ opacity: revealed ? 0 : 1 }}
         transition={{ duration: 0.5 }}
         style={{ pointerEvents: revealed ? "none" : "auto" }}
@@ -140,6 +148,7 @@ export function ScratchReveal({ children, hint, className }: ScratchRevealProps)
         aria-hidden="true"
         className={cn(
           "pointer-events-none absolute inset-x-0 bottom-3 text-center text-xs tracking-wide text-cream/90 transition-opacity duration-300",
+          hintClassName,
           scratching && "opacity-0",
         )}
       >
@@ -149,7 +158,7 @@ export function ScratchReveal({ children, hint, className }: ScratchRevealProps)
       <button
         type="button"
         onClick={() => setRevealed(true)}
-        className="sr-only"
+        className="sr-only focus:not-sr-only focus:absolute focus:inset-x-5 focus:bottom-3 focus:z-10 focus:rounded-full focus:bg-cream focus:px-4 focus:py-2 focus:text-center focus:text-sm focus:text-deep-rose focus:outline-none focus:ring-2 focus:ring-gold"
       >
         {hint}
       </button>

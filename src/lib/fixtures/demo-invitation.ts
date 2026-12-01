@@ -176,7 +176,7 @@ const guests: GuestSeed[] = [
       lang: "en",
     },
     invites: [
-      { eventId: "evt-mehendi", seatsAllowed: 1 },
+      { eventId: "evt-qawwali", seatsAllowed: 1 },
       { eventId: "evt-baraat", seatsAllowed: 1 },
     ],
   },
@@ -188,13 +188,13 @@ const guests: GuestSeed[] = [
       lang: "ur",
     },
     invites: [
-      { eventId: "evt-mehendi", seatsAllowed: 2 },
+      { eventId: "evt-qawwali", seatsAllowed: 2 },
       { eventId: "evt-baraat", seatsAllowed: 2 },
       { eventId: "evt-walima", seatsAllowed: 2 },
     ],
     rsvps: [
       {
-        eventId: "evt-mehendi",
+        eventId: "evt-qawwali",
         rsvp: {
           status: "yes",
           seatsConfirmed: 2,
@@ -233,7 +233,7 @@ const guests: GuestSeed[] = [
       lang: "en",
     },
     invites: [
-      { eventId: "evt-mehendi", seatsAllowed: 2 },
+      { eventId: "evt-qawwali", seatsAllowed: 2 },
       { eventId: "evt-walima", seatsAllowed: 2 },
     ],
   },

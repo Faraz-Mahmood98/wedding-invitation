@@ -62,13 +62,18 @@ export function CountdownSection({
   return (
     <section className="px-5 py-10 text-center sm:py-14">
       <InfoCard className="mx-auto max-w-2xl px-5 py-8 sm:px-10">
-        <p className="text-[0.65rem] uppercase tracking-[0.3em] text-gold">
+        <p
+          dir={isUr ? "rtl" : undefined}
+          lang={isUr ? "ur" : undefined}
+          className={`text-[0.65rem] uppercase tracking-[0.3em] text-gold-ink ${isUr ? "text-urdu" : ""}`}
+        >
           {dict.countdown.title}
         </p>
 
         <div className="mx-auto mt-6 max-w-sm">
           <ScratchReveal
             hint={dict.countdown.scratchReveal}
+            hintClassName={isUr ? "text-urdu" : undefined}
             className="rounded-2xl bg-deep-rose shadow-sm"
           >
             <div className="flex min-h-[8.5rem] flex-col items-center justify-center gap-1 px-5 py-8 text-cream">
@@ -76,9 +81,13 @@ export function CountdownSection({
                 as="span"
                 value={event.title}
                 locale={locale}
-                className="font-display text-3xl"
+                className="text-balance font-display text-3xl"
               />
-              <span className="text-sm text-cream/85">
+              <span
+                dir={isUr ? "rtl" : undefined}
+                lang={isUr ? "ur" : undefined}
+                className={`text-sm text-cream/85 ${isUr ? "text-urdu" : ""}`}
+              >
                 {formatEventDate(event.date, wedding.timezone, locale)}
               </span>
             </div>
@@ -89,18 +98,18 @@ export function CountdownSection({
           {units.map((unit) => (
             <div
               key={unit.label}
-              className="rounded-2xl border border-gold/40 bg-deep-rose px-2 py-4 shadow-sm"
+              className="flex flex-col-reverse rounded-2xl border border-gold/40 bg-deep-rose px-2 py-4 shadow-sm"
             >
-              <dd className="font-display text-3xl tabular-nums text-cream">
-                {unit.value === null ? "--" : String(unit.value).padStart(2, "0")}
-              </dd>
               <dt
                 dir={isUr ? "rtl" : undefined}
                 lang={isUr ? "ur" : undefined}
-                className={`mt-1 text-[0.65rem] uppercase tracking-wider text-cream/75 ${isUr ? "text-urdu" : ""}`}
+                className={`text-[0.65rem] uppercase tracking-wider text-cream/75 ${isUr ? "text-urdu" : ""}`}
               >
                 {unit.label}
               </dt>
+              <dd className="font-display text-3xl tabular-nums text-cream">
+                {unit.value === null ? "--" : String(unit.value).padStart(2, "0")}
+              </dd>
             </div>
           ))}
         </dl>

@@ -3,6 +3,7 @@ import type { Invitation } from "@/lib/invitation";
 import { themeToCssVars } from "@/lib/theme";
 import { styleFromCssVars } from "@/lib/css";
 import { InvitationProvider } from "./InvitationProvider";
+import { InvitationBody } from "./InvitationBody";
 import { OpeningGate } from "./OpeningGate";
 import { MusicToggle } from "./MusicToggle";
 import { Hero } from "./Hero";
@@ -39,6 +40,7 @@ export function InvitationView({ invitation, locale }: InvitationViewProps) {
           backgroundImage:
             "radial-gradient(circle at 50% 0%, rgba(255,255,255,0.85) 0%, rgba(255,255,255,0) 46%), linear-gradient(180deg, var(--theme-palette-blush) 0%, var(--theme-palette-cream) 42%)",
         }}
+        lang={locale}
         className="invitation-shell relative min-h-screen text-ink"
       >
         <OpeningGate
@@ -48,57 +50,59 @@ export function InvitationView({ invitation, locale }: InvitationViewProps) {
           monogramInitials={wedding.monogramInitials}
           image={wedding.openingImage}
         />
-        <MusicToggle labels={{ mute: dict.common.mute, unmute: dict.common.unmute }} />
-        <LanguageToggle locale={locale} />
+        <InvitationBody>
+          <MusicToggle labels={{ mute: dict.common.mute, unmute: dict.common.unmute }} />
+          <LanguageToggle locale={locale} label={dict.common.language} />
 
-        <main className="mx-auto w-full max-w-4xl pb-24">
-          <IntroReveal>
-            <Hero dict={dict} locale={locale} wedding={wedding} firstEvent={firstEvent} />
-          </IntroReveal>
-          <Reveal>
-            <Families dict={dict} locale={locale} families={families} />
-          </Reveal>
-          <Reveal>
-            <PersonalMessage
+          <main className="mx-auto w-full max-w-4xl pb-[calc(6rem+env(safe-area-inset-bottom))]">
+            <IntroReveal>
+              <Hero dict={dict} locale={locale} wedding={wedding} firstEvent={firstEvent} />
+            </IntroReveal>
+            <Reveal>
+              <Families dict={dict} locale={locale} families={families} />
+            </Reveal>
+            <Reveal>
+              <PersonalMessage
+                dict={dict}
+                locale={locale}
+                guest={guest}
+                message={wedding.personalMessage}
+                image={wedding.openingImage}
+              />
+            </Reveal>
+            <Reveal>
+              <CountdownSection
+                dict={dict}
+                locale={locale}
+                wedding={wedding}
+                event={firstEvent}
+              />
+            </Reveal>
+            <EventsSection
               dict={dict}
               locale={locale}
-              guest={guest}
-              message={wedding.personalMessage}
-              image={wedding.openingImage}
-            />
-          </Reveal>
-          <Reveal>
-            <CountdownSection
-              dict={dict}
-              locale={locale}
-              wedding={wedding}
-              event={firstEvent}
-            />
-          </Reveal>
-          <EventsSection
-            dict={dict}
-            locale={locale}
-            timezone={wedding.timezone}
-            events={events}
-            guestType={guest.type}
-          />
-          <Reveal>
-            <RsvpSection
-              dict={dict}
-              locale={locale}
+              timezone={wedding.timezone}
               events={events}
               guestType={guest.type}
-              weddingSlug={wedding.slug}
-              guestSlug={guest.slug}
             />
-          </Reveal>
-          <Reveal>
-            <FaqSection dict={dict} locale={locale} faqs={faqs} />
-          </Reveal>
-          <Reveal>
-            <Closing dict={dict} locale={locale} coupleName={wedding.coupleName} monogramInitials={wedding.monogramInitials} />
-          </Reveal>
-        </main>
+            <Reveal>
+              <RsvpSection
+                dict={dict}
+                locale={locale}
+                events={events}
+                guestType={guest.type}
+                weddingSlug={wedding.slug}
+                guestSlug={guest.slug}
+              />
+            </Reveal>
+            <Reveal>
+              <FaqSection dict={dict} locale={locale} faqs={faqs} />
+            </Reveal>
+            <Reveal>
+              <Closing dict={dict} locale={locale} coupleName={wedding.coupleName} monogramInitials={wedding.monogramInitials} />
+            </Reveal>
+          </main>
+        </InvitationBody>
       </div>
     </InvitationProvider>
   );

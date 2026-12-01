@@ -14,7 +14,7 @@ export function InfoCard({ children, className }: InfoCardProps) {
   return (
     <div
       className={cn(
-        "relative overflow-hidden rounded-[26px] border border-gold/40 bg-gradient-to-b from-white/90 to-cream/70 shadow-[0_28px_70px_-38px_rgba(74,44,47,0.65)]",
+        "relative overflow-hidden rounded-[26px] border border-gold/40 bg-gradient-to-b from-white/95 to-cream/85 shadow-[0_28px_70px_-38px_rgba(74,44,47,0.65)] backdrop-blur-sm",
         className,
       )}
     >

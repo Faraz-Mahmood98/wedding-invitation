@@ -30,7 +30,7 @@ export function Hero({ dict, locale, wedding, firstEvent }: HeroProps) {
           <p
             dir={locale === "ur" ? "rtl" : undefined}
             lang={locale === "ur" ? "ur" : undefined}
-            className={`mt-3 max-w-md text-sm text-ink/70 ${locale === "ur" ? "text-urdu" : ""}`}
+            className={`mt-3 max-w-md text-pretty text-sm text-ink/70 ${locale === "ur" ? "text-urdu" : ""}`}
           >
             {dict.hero.bismillahTranslation}
           </p>
@@ -40,7 +40,11 @@ export function Hero({ dict, locale, wedding, firstEvent }: HeroProps) {
         <FloralDivider className="mt-2 h-6 w-56 max-w-full sm:w-72" />
       )}
 
-      <p className="mt-8 text-xs uppercase tracking-[0.35em] text-gold">
+      <p
+        dir={locale === "ur" ? "rtl" : undefined}
+        lang={locale === "ur" ? "ur" : undefined}
+        className={`mt-8 text-xs uppercase tracking-[0.35em] text-gold-ink ${locale === "ur" ? "text-urdu" : ""}`}
+      >
         {dict.hero.withLove}
       </p>
 
@@ -54,14 +58,24 @@ export function Hero({ dict, locale, wedding, firstEvent }: HeroProps) {
         as="h1"
         value={wedding.coupleName}
         locale={locale}
-        className="mt-4 font-display text-4xl text-deep-rose sm:text-6xl"
+        className="mt-4 max-w-2xl text-balance font-display text-4xl leading-[1.08] text-deep-rose sm:text-6xl"
       />
 
       {firstEvent ? (
-        <p className="mt-5 text-sm tracking-wide text-ink/70">
-          <LocalizedText value={firstEvent.title} locale={locale} className="font-semibold" />
-          <span className="mx-2 text-rose">·</span>
-          {formatEventShortDate(firstEvent.date, wedding.timezone, locale)}
+        <p
+          dir={locale === "ur" ? "rtl" : undefined}
+          lang={locale === "ur" ? "ur" : undefined}
+          className={`mt-6 inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-1 rounded-full border border-gold/30 bg-cream/70 px-4 py-2 text-xs text-ink/75 shadow-sm backdrop-blur-sm sm:text-sm ${locale === "ur" ? "text-urdu" : ""}`}
+        >
+          <LocalizedText
+            value={firstEvent.title}
+            locale={locale}
+            className="font-semibold text-ink"
+          />
+          <span aria-hidden="true" className="text-rose">
+            ·
+          </span>
+          <span>{formatEventShortDate(firstEvent.date, wedding.timezone, locale)}</span>
         </p>
       ) : null}
     </section>

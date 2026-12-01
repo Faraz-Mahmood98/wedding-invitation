@@ -33,7 +33,7 @@ export default async function WeddingLandingPage({
 
   return (
     <main className="flex min-h-screen flex-col items-center justify-center gap-4 bg-cream px-6 text-center text-ink">
-      <p className="text-xs uppercase tracking-[0.3em] text-gold">
+      <p className="text-xs uppercase tracking-[0.3em] text-gold-ink">
         {coupleName ?? "Wedding"}
       </p>
       <h1 className="font-display text-3xl text-deep-rose">
@@ -44,7 +44,7 @@ export default async function WeddingLandingPage({
       </p>
       <Link
         href="/"
-        className="mt-2 rounded-full border border-deep-rose px-5 py-2 text-sm text-deep-rose"
+        className="mt-2 inline-flex min-h-11 items-center rounded-full border border-deep-rose px-5 py-2 text-sm text-deep-rose transition-colors hover:bg-blush/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-deep-rose focus-visible:ring-offset-2 focus-visible:ring-offset-cream"
       >
         Back
       </Link>

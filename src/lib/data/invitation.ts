@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { prisma } from "@/lib/prisma";
 import type { Invitation } from "@/lib/invitation";
 import { getDemoInvitationFor } from "@/lib/fixtures/demo-invitation";
@@ -57,22 +58,24 @@ export async function getInvitation(
  * Production loader with an offline/demo fallback so the app stays usable
  * before a database is provisioned. Cross-tenant lookups never fall back.
  */
-export async function loadInvitation(
-  weddingSlug: string,
-  guestSlug: string,
-): Promise<Invitation | null> {
-  if (demoMode()) return getDemoInvitationFor(weddingSlug, guestSlug);
+export const loadInvitation = cache(
+  async (
+    weddingSlug: string,
+    guestSlug: string,
+  ): Promise<Invitation | null> => {
+    if (demoMode()) return getDemoInvitationFor(weddingSlug, guestSlug);
 
-  try {
-    return await getInvitation(weddingSlug, guestSlug);
-  } catch (error) {
-    if (isConnectionError(error)) {
-      console.warn("[invitation] database unavailable; serving demo fixture");
-      return getDemoInvitationFor(weddingSlug, guestSlug);
+    try {
+      return await getInvitation(weddingSlug, guestSlug);
+    } catch (error) {
+      if (isConnectionError(error)) {
+        console.warn("[invitation] database unavailable; serving demo fixture");
+        return getDemoInvitationFor(weddingSlug, guestSlug);
+      }
+      throw error;
     }
-    throw error;
-  }
-}
+  },
+);
 
 /** Records a guest opening their invitation (for the RSVP dashboard). */
 export async function recordGuestOpen(

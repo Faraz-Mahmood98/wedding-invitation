@@ -4,7 +4,9 @@ import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Locale, Messages } from "@/lib/i18n";
 import type { GuestTypeName, InvitationEvent } from "@/lib/invitation";
+import { buildEventIcs, eventIcsFilename } from "@/lib/calendar";
 import { formatEventDate, formatEventTime } from "@/lib/time";
+import { pick } from "@/lib/types";
 import { LocalizedText } from "./LocalizedText";
 import { InfoCard } from "./InfoCard";
 import { Ornament } from "./Ornament";
@@ -30,6 +32,56 @@ const SHOWCASE_BACKGROUND = {
     "https://videos.pexels.com/video-files/38650067/16415910_1920_1080_60fps.mp4",
 };
 
+function PinIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className={className}>
+      <path
+        d="M12 21s6-5.4 6-11a6 6 0 1 0-12 0c0 5.6 6 11 6 11Z"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinejoin="round"
+      />
+      <circle cx="12" cy="10" r="2.2" stroke="currentColor" strokeWidth="1.7" />
+    </svg>
+  );
+}
+
+function CalendarIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className={className}>
+      <rect
+        x="3.5"
+        y="5"
+        width="17"
+        height="15.5"
+        rx="2.5"
+        stroke="currentColor"
+        strokeWidth="1.7"
+      />
+      <path
+        d="M3.5 9.5h17M8 3.5v3M16 3.5v3"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+function CheckIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className={className}>
+      <path
+        d="m5 12.5 4.5 4.5L19 7"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 export function EventShowcase({
   dict,
   locale,
@@ -42,8 +94,13 @@ export function EventShowcase({
   const slideRefs = useRef<Array<HTMLElement | null>>([]);
   const [active, setActive] = useState(0);
   const [inView, setInView] = useState(false);
-  const [reduceMotion, setReduceMotion] = useState(false);
+  // null until we know the user's motion preference, so reduced-motion guests
+  // never download the video in the first place.
+  const [reduceMotion, setReduceMotion] = useState<boolean | null>(null);
+  const [videoReady, setVideoReady] = useState(false);
+  const [calendarReady, setCalendarReady] = useState<string | null>(null);
   const isUr = locale === "ur";
+  const seatLabel = dict.seats[guestType];
 
   const goTo = useCallback(
     (index: number) => {
@@ -170,12 +227,52 @@ export function EventShowcase({
     };
   }, [events.length]);
 
+  // Clear the "calendar ready" confirmation without leaving a timer behind.
+  useEffect(() => {
+    if (!calendarReady) return;
+    const timer = window.setTimeout(() => setCalendarReady(null), 2600);
+    return () => window.clearTimeout(timer);
+  }, [calendarReady]);
+
+  const addToCalendar = useCallback(
+    (event: InvitationEvent) => {
+      const description = [
+        pick(event.hostedBy, locale)
+          ? `${dict.events.hostedBy}: ${pick(event.hostedBy, locale)}`
+          : null,
+        event.dressNote
+          ? `${dict.events.dressCode}: ${event.dressNote}`
+          : null,
+      ]
+        .filter(Boolean)
+        .join("\n");
+
+      const ics = buildEventIcs(event, {
+        timezone,
+        locale,
+        description,
+      });
+
+      const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = eventIcsFilename(event, locale);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 4000);
+      setCalendarReady(event.id);
+    },
+    [dict, locale, timezone],
+  );
+
   return (
     <section
       ref={sectionRef}
       className="event-showcase relative left-1/2 w-screen -translate-x-1/2 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-gold/70"
       aria-label={dict.events.title}
-      aria-roledescription="carousel"
+      aria-roledescription={events.length > 1 ? "carousel" : undefined}
       onKeyDown={handleKeyDown}
       tabIndex={0}
     >
@@ -188,25 +285,35 @@ export function EventShowcase({
           src={SHOWCASE_BACKGROUND.poster}
           alt=""
           fill
-          priority
+          loading="lazy"
           sizes="100vw"
           className="object-cover object-center"
         />
-        {!reduceMotion ? (
+        {reduceMotion === false ? (
           <video
             ref={videoRef}
             src={SHOWCASE_BACKGROUND.video}
-            poster={SHOWCASE_BACKGROUND.poster}
             muted
             loop
             playsInline
-            preload="metadata"
+            preload="none"
             tabIndex={-1}
             disablePictureInPicture
-            className="absolute inset-0 h-full w-full object-cover object-center"
+            onCanPlay={() => setVideoReady(true)}
+            className={`absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-700 ${
+              videoReady ? "opacity-100" : "opacity-0"
+            }`}
           />
         ) : null}
         <div className="absolute inset-0 bg-gradient-to-b from-ink/80 via-ink/40 to-ink/90" />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0"
+          style={{
+            background:
+              "radial-gradient(120% 80% at 50% 15%, rgba(201,163,91,0.14) 0%, rgba(74,44,47,0) 60%)",
+          }}
+        />
         <span className="pointer-events-none absolute -bottom-8 left-1 select-none font-display text-[8rem] leading-none text-cream/10 sm:-bottom-10 sm:left-2 sm:text-[14rem]">
           {pad(active + 1)}
         </span>
@@ -214,34 +321,41 @@ export function EventShowcase({
 
       {/* Event cards scroll over the sticky stage on normal page scroll. */}
       <div className="relative z-10 -mt-[var(--showcase-height)]">
-        <nav
-          aria-label={dict.events.title}
-          className="pointer-events-none sticky top-0 z-30 flex h-0 justify-end"
-        >
-          <div className="pointer-events-none flex h-[var(--showcase-height)] flex-col justify-center gap-2 pr-2 sm:pr-3">
-            {events.map((event, index) => (
-              <button
-                key={event.id}
-                type="button"
-                aria-controls={`event-${event.id}`}
-                aria-current={active === index ? "step" : undefined}
-                aria-label={`${pad(index + 1)} / ${pad(events.length)}`}
-                onClick={() => goTo(index)}
-                className={`pointer-events-auto flex h-7 w-7 items-center justify-center rounded-full border text-[0.6rem] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold ${
-                  active === index
-                    ? "border-cream bg-cream text-deep-rose"
-                    : "border-cream/60 bg-ink/30 text-cream hover:bg-cream/20"
-                }`}
-              >
-                {pad(index + 1)}
-              </button>
-            ))}
-          </div>
-        </nav>
+        {events.length > 1 ? (
+          <nav
+            aria-label={dict.events.title}
+            className="pointer-events-none sticky top-0 z-30 flex h-0 justify-end"
+          >
+            <div className="pointer-events-none flex h-[var(--showcase-height)] flex-col justify-center gap-2 pr-2 sm:pr-3">
+              {events.map((event, index) => (
+                <button
+                  key={event.id}
+                  type="button"
+                  aria-controls={`event-${event.id}`}
+                  aria-current={active === index ? "step" : undefined}
+                  aria-label={`${pad(index + 1)} / ${pad(events.length)} — ${pick(event.title, locale)}`}
+                  onClick={() => goTo(index)}
+                  className={`pointer-events-auto flex h-10 w-10 items-center justify-center rounded-full border text-[0.62rem] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold ${
+                    active === index
+                      ? "border-cream bg-cream text-deep-rose"
+                      : "border-cream/60 bg-ink/30 text-cream hover:bg-cream/20"
+                  }`}
+                >
+                  {pad(index + 1)}
+                </button>
+              ))}
+            </div>
+          </nav>
+        ) : null}
 
         {events.map((event, index) => {
-          const seatLabel = dict.seats[guestType];
           const counter = `${pad(index + 1)} / ${pad(events.length)}`;
+          const mapsHref =
+            event.mapsUrl ??
+            `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+              `${event.venueName}, ${event.address}`,
+            )}`;
+          const isReady = calendarReady === event.id;
 
           return (
             <article
@@ -250,12 +364,12 @@ export function EventShowcase({
               ref={(node) => {
                 slideRefs.current[index] = node;
               }}
-              aria-label={`${counter} — ${event.title[locale]}`}
+              aria-label={`${counter} — ${pick(event.title, locale)}`}
               aria-roledescription="slide"
               className="relative flex min-h-[var(--showcase-height)] flex-col justify-end"
             >
-              <div className="mx-auto w-full max-w-2xl px-4 pb-10 pr-12 pt-16 sm:px-5 sm:pb-16 sm:pr-14 sm:pt-24 lg:pr-5">
-                <div className="mb-4 flex flex-wrap items-center justify-between gap-2 sm:mb-5 sm:gap-3">
+              <div className="mx-auto w-full max-w-2xl px-4 pb-[calc(2.5rem+env(safe-area-inset-bottom))] pr-12 pt-12 sm:px-5 sm:pb-16 sm:pr-14 sm:pt-24 lg:pr-5">
+                <div className="mb-3 flex flex-wrap items-center justify-between gap-2 sm:mb-4 sm:gap-3">
                   <span className="shrink-0 rounded-full border border-cream/45 bg-ink/35 px-3 py-1 text-[0.65rem] uppercase tracking-[0.28em] text-cream backdrop-blur-sm">
                     {counter}
                   </span>
@@ -268,81 +382,105 @@ export function EventShowcase({
                   </span>
                 </div>
 
-                <InfoCard className="px-4 py-6 text-center sm:px-9 sm:py-9">
+                <InfoCard className="px-4 py-5 text-center sm:px-9 sm:py-8">
+                  <p
+                    dir={isUr ? "rtl" : undefined}
+                    lang={isUr ? "ur" : undefined}
+                    className={`text-[0.62rem] uppercase tracking-[0.3em] text-gold-ink ${isUr ? "text-urdu" : ""}`}
+                  >
+                    {seatLabel}
+                  </p>
+
                   <LocalizedText
                     as="h3"
                     value={event.title}
                     locale={locale}
-                    className="font-display text-2xl text-deep-rose sm:text-4xl"
+                    className="mt-2 text-balance font-display text-[1.7rem] leading-tight text-deep-rose sm:text-4xl"
                   />
+
                   <Ornament className="mt-2 sm:mt-3" />
 
-                  <p className="mt-3 text-xs text-ink/75 sm:mt-5 sm:text-sm">
-                    {formatEventTime(event.startTime, locale)}{" "}
-                    <span
-                      className={isUr ? "text-urdu" : ""}
-                      dir={isUr ? "rtl" : undefined}
-                    >
-                      {dict.events.onwards}
-                    </span>
-                  </p>
-
-                  <p className="mt-3 font-medium text-ink sm:mt-4">
-                    {event.venueName}
-                  </p>
                   <p
                     dir={isUr ? "rtl" : undefined}
                     lang={isUr ? "ur" : undefined}
-                    className="mt-1 text-xs leading-relaxed text-ink/60 sm:text-sm"
+                    className={`mt-3 text-xs text-ink/75 sm:mt-4 sm:text-sm ${isUr ? "text-urdu" : ""}`}
                   >
-                    {event.address}
+                    {formatEventTime(event.startTime, locale)}{" "}
+                    <span className="text-ink/70">{dict.events.onwards}</span>
                   </p>
 
+                  <div className="mt-3 sm:mt-4">
+                    <p className="text-[0.95rem] font-medium text-ink sm:text-base">
+                      {event.venueName}
+                    </p>
+                    <p className="mt-1 text-xs leading-relaxed text-ink/70 sm:text-sm">
+                      {event.address}
+                    </p>
+                  </div>
+
                   {(event.hostedBy || event.dressNote) && (
-                    <div className="mt-3 flex flex-col gap-1.5 text-xs text-ink/70 sm:mt-4 sm:gap-2 sm:text-sm">
+                    <div className="mx-auto mt-3 flex max-w-sm flex-col gap-1 text-xs text-ink/70 sm:mt-4 sm:text-sm">
                       {event.hostedBy ? (
-                        <p>
-                          <span className="text-ink/50">{dict.events.hostedBy}: </span>
+                        <p
+                          dir={isUr ? "rtl" : undefined}
+                          lang={isUr ? "ur" : undefined}
+                          className={isUr ? "text-urdu" : undefined}
+                        >
+                          <span className="text-ink/70">
+                            {dict.events.hostedBy}:{" "}
+                          </span>
                           <LocalizedText value={event.hostedBy} locale={locale} />
                         </p>
                       ) : null}
                       {event.dressNote ? (
                         <p>
-                          <span className="text-ink/50">{dict.events.dressCode}: </span>
+                          <span
+                            dir={isUr ? "rtl" : undefined}
+                            lang={isUr ? "ur" : undefined}
+                            className={
+                              isUr ? "text-urdu" : "text-ink/70"
+                            }
+                          >
+                            {dict.events.dressCode}:{" "}
+                          </span>
                           {event.dressNote}
                         </p>
                       ) : null}
                     </div>
                   )}
 
-                  <div className="mt-4 rounded-2xl border border-gold/25 bg-blush/45 px-3 py-2.5 text-xs font-medium text-deep-rose sm:mt-5 sm:px-4 sm:py-3 sm:text-sm">
-                    <span
-                      dir={isUr ? "rtl" : undefined}
-                      lang={isUr ? "ur" : undefined}
-                      className={isUr ? "text-urdu" : ""}
+                  <div className="mt-4 grid grid-cols-2 gap-2 sm:mt-5 sm:gap-3">
+                    <a
+                      href={mapsHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full bg-deep-rose px-3 py-2 text-[0.7rem] text-cream transition-colors hover:bg-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-deep-rose focus-visible:ring-offset-2 focus-visible:ring-offset-cream sm:text-sm"
                     >
-                      {seatLabel}
-                    </span>
-                  </div>
-
-                  <div className="mt-4 flex flex-col gap-2 sm:mt-5 sm:flex-row sm:gap-3">
-                    {event.mapsUrl ? (
-                      <a
-                        href={event.mapsUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex flex-1 items-center justify-center rounded-full bg-deep-rose px-4 py-2.5 text-xs text-cream transition-colors hover:bg-ink sm:px-5 sm:py-3 sm:text-sm"
-                      >
+                      <PinIcon className="h-3.5 w-3.5 shrink-0" />
+                      <span className={isUr ? "text-urdu" : undefined}>
                         {dict.events.openLocation}
-                      </a>
-                    ) : null}
+                      </span>
+                    </a>
                     <button
                       type="button"
-                      className="inline-flex flex-1 items-center justify-center rounded-full border border-deep-rose px-4 py-2.5 text-xs text-deep-rose transition-colors hover:bg-blush sm:px-5 sm:py-3 sm:text-sm"
+                      onClick={() => addToCalendar(event)}
+                      className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-deep-rose px-3 py-2 text-[0.7rem] text-deep-rose transition-colors hover:bg-blush focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-deep-rose focus-visible:ring-offset-2 focus-visible:ring-offset-cream sm:text-sm"
                     >
-                      {dict.events.addToCalendar}
+                      {isReady ? (
+                        <CheckIcon className="h-3.5 w-3.5 shrink-0" />
+                      ) : (
+                        <CalendarIcon className="h-3.5 w-3.5 shrink-0" />
+                      )}
+                      <span className={isUr ? "text-urdu" : undefined}>
+                        {isReady
+                          ? dict.events.calendarReady
+                          : dict.events.addToCalendar}
+                      </span>
                     </button>
                   </div>
+                  <span role="status" aria-live="polite" className="sr-only">
+                    {isReady ? dict.events.calendarReady : ""}
+                  </span>
                 </InfoCard>
               </div>
             </article>
