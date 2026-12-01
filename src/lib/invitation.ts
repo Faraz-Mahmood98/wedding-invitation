@@ -40,7 +40,6 @@ export interface InvitationEvent {
   mapsUrl: string | null;
   hostedBy: LocalizedText | null;
   posterImage: string | null;
-  videoUrl: string | null;
   dressNote: string | null;
   /** null for family with unlimited seats. */
   seatsAllowed: number | null;

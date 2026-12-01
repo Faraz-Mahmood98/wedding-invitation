@@ -43,7 +43,6 @@ export interface EventRow {
   hostedByEn: string | null;
   hostedByUr: string | null;
   posterImage: string | null;
-  videoUrl: string | null;
   dressNote: string | null;
 }
 
@@ -151,7 +150,6 @@ export function toInvitation(input: InvitationInput): Invitation {
         mapsUrl: event.mapsUrl,
         hostedBy: toLocalized(event.hostedByEn, event.hostedByUr),
         posterImage: event.posterImage,
-        videoUrl: event.videoUrl,
         dressNote: event.dressNote,
         seatsAllowed: seatByEvent.get(event.id) ?? null,
         rsvp: rsvp

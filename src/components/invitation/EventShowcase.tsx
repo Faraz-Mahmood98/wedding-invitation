@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import type { Locale, Messages } from "@/lib/i18n";
 import type { GuestTypeName, InvitationEvent } from "@/lib/invitation";
 import { formatEventDate, formatEventTime } from "@/lib/time";
@@ -28,12 +28,8 @@ export function EventShowcase({
   events,
   guestType,
 }: EventShowcaseProps) {
-  const sectionRef = useRef<HTMLElement>(null);
   const scrollerRef = useRef<HTMLDivElement>(null);
-  const videoRefs = useRef<Array<HTMLVideoElement | null>>([]);
   const [active, setActive] = useState(0);
-  const [inView, setInView] = useState(false);
-  const [reduceMotion, setReduceMotion] = useState(false);
   const isUr = locale === "ur";
 
   const syncActive = useCallback(() => {
@@ -90,48 +86,8 @@ export function EventShowcase({
     [active, events.length, goTo],
   );
 
-  useEffect(() => {
-    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const update = () => setReduceMotion(media.matches);
-    update();
-    media.addEventListener("change", update);
-    return () => media.removeEventListener("change", update);
-  }, []);
-
-  useEffect(() => {
-    const el = sectionRef.current;
-    if (!el) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => setInView(entry.isIntersecting),
-      { threshold: 0.05 },
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
-    videoRefs.current.forEach((video, index) => {
-      if (!video) return;
-      video.muted = true;
-      if (index !== active || !inView || reduceMotion) {
-        video.pause();
-        return;
-      }
-      const playback = video.play();
-      if (playback && typeof playback.catch === "function") {
-        playback.catch(() => {});
-      }
-    });
-  }, [active, inView, reduceMotion]);
-
-  useEffect(() => {
-    const videos = videoRefs.current;
-    return () => videos.forEach((video) => video?.pause());
-  }, []);
-
   return (
     <section
-      ref={sectionRef}
       className="relative left-1/2 w-screen -translate-x-1/2"
       aria-label={dict.events.title}
       aria-roledescription="carousel"
@@ -168,24 +124,6 @@ export function EventShowcase({
                 ) : (
                   <div className="absolute inset-0 bg-gradient-to-br from-rose via-deep-rose to-ink" />
                 )}
-                {event.videoUrl && !reduceMotion ? (
-                  <video
-                    ref={(node) => {
-                      videoRefs.current[index] = node;
-                    }}
-                    src={event.videoUrl}
-                    poster={event.posterImage ?? undefined}
-                    autoPlay={index === 0}
-                    muted
-                    loop
-                    playsInline
-                    preload="none"
-                    aria-hidden="true"
-                    tabIndex={-1}
-                    disablePictureInPicture
-                    className="absolute inset-0 h-full w-full object-cover"
-                  />
-                ) : null}
                 <div
                   aria-hidden="true"
                   className="absolute inset-0 bg-gradient-to-b from-ink/75 via-ink/30 to-ink/90"

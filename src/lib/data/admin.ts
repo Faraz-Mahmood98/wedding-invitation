@@ -39,7 +39,6 @@ export interface AdminEvent {
   hostedByEn: string | null;
   hostedByUr: string | null;
   posterImage: string | null;
-  videoUrl: string | null;
   dressNote: string | null;
 }
 
@@ -148,7 +147,6 @@ function demoEvents(): AdminEvent[] {
     hostedByEn: event.hostedBy?.en ?? null,
     hostedByUr: event.hostedBy?.ur ?? null,
     posterImage: event.posterImage,
-    videoUrl: event.videoUrl,
     dressNote: event.dressNote,
   }));
 }

@@ -38,7 +38,6 @@ function baseInput(): InvitationInput {
         hostedByEn: "Host",
         hostedByUr: null,
         posterImage: null,
-        videoUrl: null,
         dressNote: null,
       },
       {
@@ -54,7 +53,6 @@ function baseInput(): InvitationInput {
         hostedByEn: null,
         hostedByUr: null,
         posterImage: null,
-        videoUrl: null,
         dressNote: null,
       },
       {
@@ -70,7 +68,6 @@ function baseInput(): InvitationInput {
         hostedByEn: null,
         hostedByUr: null,
         posterImage: null,
-        videoUrl: null,
         dressNote: null,
       },
     ],

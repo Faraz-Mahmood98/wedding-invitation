@@ -106,7 +106,6 @@ model Event {
   hostedByEn String?
   hostedByUr String?
   posterImage String?
-  videoUrl    String?
   dressNote   String?
 
   createdAt DateTime @default(now())
