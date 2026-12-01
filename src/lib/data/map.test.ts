@@ -116,6 +116,16 @@ function baseInput(): InvitationInput {
 }
 
 describe("toInvitation", () => {
+  it("falls back to a safe timezone when the stored value is blank or invalid", () => {
+    const blank = baseInput();
+    blank.wedding.timezone = "";
+    expect(toInvitation(blank).wedding.timezone).toBe("Asia/Karachi");
+
+    const invalid = baseInput();
+    invalid.wedding.timezone = "Not/AZone";
+    expect(toInvitation(invalid).wedding.timezone).toBe("Asia/Karachi");
+  });
+
   it("includes only events the guest is invited to (tenant isolation)", () => {
     const invitation = toInvitation(baseInput());
     expect(invitation.events.map((event) => event.id)).toEqual(["e1", "e2"]);

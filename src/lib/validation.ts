@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isValidTimeZone } from "./time";
 
 const HEX = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -14,6 +15,13 @@ const optionalText = z
 const requiredText = z.string().trim().min(1).max(2000);
 
 const hexColor = z.string().trim().regex(HEX, "Expected a hex colour");
+
+const timezoneField = z
+  .string()
+  .trim()
+  .min(1, "Timezone is required")
+  .max(100)
+  .refine(isValidTimeZone, "Use an IANA timezone, e.g. Asia/Karachi");
 
 /** Absolute URL (https://…) or site-relative path (/images/…). Empty = unset. */
 const mediaUrl = z
@@ -95,7 +103,7 @@ export const weddingSettingsSchema = z.object({
   coupleNameEn: requiredText,
   coupleNameUr: requiredText,
   defaultLang: z.enum(["en", "ur"]).default("en"),
-  timezone: requiredText,
+  timezone: timezoneField,
   bismillahEnabled: checkbox,
   personalMessageEn: optionalText,
   personalMessageUr: optionalText,
@@ -126,7 +134,7 @@ export const newWeddingSchema = z.object({
   slug: slugField,
   adminEmail: z.email("Enter a valid email").transform((value) => value.toLowerCase()),
   password,
-  timezone: z.string().trim().min(1).max(100).default("Asia/Karachi"),
+  timezone: timezoneField.default("Asia/Karachi"),
   defaultLang: z.enum(["en", "ur"]).default("en"),
 });
 
@@ -135,7 +143,7 @@ export const superWeddingUpdateSchema = z.object({
   coupleNameUr: requiredText,
   slug: z.string().trim().min(1).max(64).transform((value) => slugify(value)),
   adminEmail: z.email("Enter a valid email").transform((value) => value.toLowerCase()),
-  timezone: z.string().trim().min(1).max(100).default("Asia/Karachi"),
+  timezone: timezoneField.default("Asia/Karachi"),
   defaultLang: z.enum(["en", "ur"]).default("en"),
 });
 

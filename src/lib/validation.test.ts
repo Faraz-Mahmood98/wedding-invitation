@@ -111,6 +111,13 @@ describe("weddingSettingsSchema", () => {
   it("rejects a non-hex colour", () => {
     expect(weddingSettingsSchema.safeParse({ ...base, gold: "gold" }).success).toBe(false);
   });
+
+  it("rejects blank or unknown timezones", () => {
+    expect(weddingSettingsSchema.safeParse({ ...base, timezone: "" }).success).toBe(false);
+    expect(
+      weddingSettingsSchema.safeParse({ ...base, timezone: "Mars/Olympus" }).success,
+    ).toBe(false);
+  });
 });
 
 describe("parseGuestCsv", () => {
@@ -200,6 +207,13 @@ describe("newWeddingSchema", () => {
 
   it("rejects invalid emails", () => {
     expect(newWeddingSchema.safeParse({ ...valid, adminEmail: "nope" }).success).toBe(false);
+  });
+
+  it("defaults to a valid timezone and rejects unknown ones", () => {
+    expect(newWeddingSchema.parse(valid).timezone).toBe("Asia/Karachi");
+    expect(
+      newWeddingSchema.safeParse({ ...valid, timezone: "Not/AZone" }).success,
+    ).toBe(false);
   });
 });
 

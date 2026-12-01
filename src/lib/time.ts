@@ -1,12 +1,33 @@
 import type { Locale } from "./i18n";
 
+/** Safe fallback for older or incomplete wedding records. */
+export const DEFAULT_TIME_ZONE = "Asia/Karachi";
+
+export function isValidTimeZone(value: string | null | undefined): boolean {
+  const zone = value?.trim();
+  if (!zone) return false;
+
+  try {
+    new Intl.DateTimeFormat("en-US", { timeZone: zone }).format(0);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Never pass an empty or invalid IANA name to `Intl.DateTimeFormat`. */
+export function safeTimeZone(value: string | null | undefined): string {
+  const zone = value?.trim();
+  return zone && isValidTimeZone(zone) ? zone : DEFAULT_TIME_ZONE;
+}
+
 /**
  * Offset (ms) between the wall clock in `timeZone` and UTC for a given instant.
  * Positive for zones ahead of UTC.
  */
 function timeZoneOffsetMs(date: Date, timeZone: string): number {
   const dtf = new Intl.DateTimeFormat("en-US", {
-    timeZone,
+    timeZone: safeTimeZone(timeZone),
     hourCycle: "h23",
     year: "numeric",
     month: "2-digit",
@@ -37,12 +58,13 @@ export function zonedWallTimeToUtc(
   timeHHmm: string,
   timeZone: string,
 ): Date {
+  const zone = safeTimeZone(timeZone);
   const [y, mo, d] = dateISO.slice(0, 10).split("-").map(Number);
   const [h, mi] = timeHHmm.split(":").map(Number);
   const guess = Date.UTC(y, mo - 1, d, h, mi, 0);
   // Two passes converge across DST transitions.
-  const firstOffset = timeZoneOffsetMs(new Date(guess), timeZone);
-  const secondOffset = timeZoneOffsetMs(new Date(guess - firstOffset), timeZone);
+  const firstOffset = timeZoneOffsetMs(new Date(guess), zone);
+  const secondOffset = timeZoneOffsetMs(new Date(guess - firstOffset), zone);
   return new Date(guess - secondOffset);
 }
 
@@ -55,9 +77,10 @@ export function formatEventDate(
   timeZone: string,
   locale: Locale,
 ): string {
-  const noon = zonedWallTimeToUtc(dateISO, "12:00", timeZone);
+  const zone = safeTimeZone(timeZone);
+  const noon = zonedWallTimeToUtc(dateISO, "12:00", zone);
   return new Intl.DateTimeFormat(intlLocale(locale), {
-    timeZone,
+    timeZone: zone,
     weekday: "long",
     day: "numeric",
     month: "long",
@@ -70,9 +93,10 @@ export function formatEventShortDate(
   timeZone: string,
   locale: Locale,
 ): string {
-  const noon = zonedWallTimeToUtc(dateISO, "12:00", timeZone);
+  const zone = safeTimeZone(timeZone);
+  const noon = zonedWallTimeToUtc(dateISO, "12:00", zone);
   return new Intl.DateTimeFormat(intlLocale(locale), {
-    timeZone,
+    timeZone: zone,
     day: "numeric",
     month: "long",
   }).format(noon);

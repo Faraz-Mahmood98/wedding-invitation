@@ -9,6 +9,7 @@ import type {
 import type { LocalizedText } from "@/lib/types";
 import { normalizeTheme } from "@/lib/theme";
 import { DEFAULT_OPENING_IMAGE } from "@/lib/images";
+import { safeTimeZone } from "@/lib/time";
 
 /**
  * Pure mapping from persisted rows to the `Invitation` view-model.
@@ -197,7 +198,7 @@ export function toInvitation(input: InvitationInput): Invitation {
     musicUrl: input.wedding.musicUrl,
     openingImage: input.wedding.openingImage || DEFAULT_OPENING_IMAGE,
     bgImages: input.wedding.bgImages ?? [],
-    timezone: input.wedding.timezone,
+    timezone: safeTimeZone(input.wedding.timezone),
     defaultLang: input.wedding.defaultLang,
     personalMessage: toLocalized(
       input.wedding.personalMessageEn,
