@@ -39,7 +39,7 @@ export function InvitationView({ invitation, locale }: InvitationViewProps) {
           backgroundImage:
             "radial-gradient(circle at 50% 0%, rgba(255,255,255,0.85) 0%, rgba(255,255,255,0) 46%), linear-gradient(180deg, var(--theme-palette-blush) 0%, var(--theme-palette-cream) 42%)",
         }}
-        className="relative min-h-screen overflow-x-hidden text-ink"
+        className="invitation-shell relative min-h-screen text-ink"
       >
         <OpeningGate
           dict={dict}
@@ -75,15 +75,13 @@ export function InvitationView({ invitation, locale }: InvitationViewProps) {
               event={firstEvent}
             />
           </Reveal>
-          <Reveal>
-            <EventsSection
-              dict={dict}
-              locale={locale}
-              timezone={wedding.timezone}
-              events={events}
-              guestType={guest.type}
-            />
-          </Reveal>
+          <EventsSection
+            dict={dict}
+            locale={locale}
+            timezone={wedding.timezone}
+            events={events}
+            guestType={guest.type}
+          />
           <Reveal>
             <RsvpSection
               dict={dict}
